@@ -1,0 +1,19 @@
+{
+  "name": "@masteringjs/aila",
+  "version": "0.1.0",
+  "description": "A tiny incremental DOM library",
+  "license": "Apache-2.0",
+  "author": "Valeri Karpov",
+  "type": "module",
+  "main": "index.js",
+  "exports": "./index.js",
+  "scripts": {
+    "test": "vitest run",
+    "coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.3.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Counter</title>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module">
+    import { element, patch, text } from '../index.js';
+
+    const app = document.getElementById('app');
+    let count = 0;
+
+    // Statics are set once; passing the same object on every render skips diffing them
+    const buttonStatics = { type: 'button' };
+
+    function render() {
+      patch(app, () => {
+        element('p', () => {
+          text('Count: ');
+          element('strong', count);
+        });
+        element('button', { statics: buttonStatics, '@click': () => setCount(count - 1) }, '-');
+        element('button', { statics: buttonStatics, '@click': () => setCount(count + 1) }, '+');
+      });
+    }
+
+    function setCount(value) {
+      count = value;
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>

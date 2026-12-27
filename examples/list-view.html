@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>List View</title>
+  <style>
+    li button { margin-left: 4px; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module">
+    import { element, patch, patchElement, text } from '../index.js';
+
+    const app = document.getElementById('app');
+    // `draftName` holds what's typed while an item is being edited
+    let items = ['Apples', 'Bananas', 'Cherries', 'Dates', 'Elderberries']
+      .map(name => ({ name, isEditing: false, draftName: '' }));
+    let filterText = '';
+
+    function render() {
+      const shownItems = items.filter(isShownItem);
+      patch(app, () => {
+        // Re-rendering the same attributes leaves the input, and what's typed in it, alone
+        element('input', { type: 'search', placeholder: 'Filter', 'aria-label': 'Filter', '@input': setFilterText });
+        element('p', `Showing ${shownItems.length} of ${items.length}`);
+        if (!shownItems.length) {
+          element('p', 'No matches.');
+          return;
+        }
+        element('ul', () => {
+          for (const item of shownItems) {
+            listItem(item);
+          }
+        });
+      });
+    }
+
+    // A component is a plain function that calls the helpers; it renders wherever it's called.
+    // element() returns the <li>, so the item's handlers can re-render just this item.
+    function listItem(item) {
+      const li = element('li', () => {
+        if (item.isEditing) {
+          element('form', { '@submit': event => saveItem(event, item, li) }, () => {
+            element('input', {
+              'aria-label': 'Name',
+              value: item.draftName,
+              '@input': event => { item.draftName = event.target.value; }
+            });
+            element('button', { type: 'submit' }, 'Save');
+          });
+          return;
+        }
+        text(item.name);
+        element('button', { type: 'button', '@click': () => editItem(item, li) }, 'Edit');
+        element('button', { type: 'button', '@click': () => removeItem(item) }, 'Remove');
+      });
+    }
+
+    function isShownItem(item) {
+      return item.name.toLowerCase().includes(filterText.toLowerCase());
+    }
+
+    function setFilterText(event) {
+      filterText = event.target.value;
+      render();
+    }
+
+    function editItem(item, li) {
+      Object.assign(item, { isEditing: true, draftName: item.name });
+      patchElement(li, () => listItem(item));
+      li.querySelector('input').focus();
+    }
+
+    function saveItem(event, item, li) {
+      event.preventDefault();
+      Object.assign(item, { name: item.draftName.trim() || item.name, isEditing: false });
+      // Re-render just this item, unless the new name no longer matches the filter: then
+      // the list and the count change too
+      if (isShownItem(item)) {
+        patchElement(li, () => listItem(item));
+      } else {
+        render();
+      }
+    }
+
+    function removeItem(item) {
+      items = items.filter(otherItem => otherItem !== item);
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
